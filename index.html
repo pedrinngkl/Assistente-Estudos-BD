@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assistente de Estudos - Banco de Dados (SQL)</title>
+    <style>
+        :root {
+            --primary-color: #0d1117;
+            --secondary-color: #161b22;
+            --border-color: #30363d;
+            --text-color: #c9d1d9;
+            --accent-color: #58a6ff;
+            --correct-color: #238636;
+            --incorrect-color: #da3633;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 20px;
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 20px;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent-color);
+            margin: 0;
+            font-size: 2em;
+        }
+
+        nav {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        nav button:hover, nav button.active {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: var(--accent-color);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+            font-size: 1.7em;
+        }
+        h3 {
+            color: var(--accent-color);
+            font-size: 1.3em;
+        }
+
+        /* Estilos do Guia de Estudo */
+        .study-guide code {
+            background-color: var(--primary-color);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "SF Mono", "Consolas", "Liberation Mono", Menlo, Courier, monospace;
+            word-break: break-all;
+        }
+        .study-guide blockquote {
+            margin: 1em 0;
+            padding: 1em;
+            background-color: rgba(88, 166, 255, 0.1);
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        /* Quiz */
+        #quiz-container {
+            background-color: var(--primary-color);
+            padding: 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        #question {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+        }
+        
+        #options-container button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            text-align: left;
+            background-color: var(--secondary-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        #options-container button:hover:not(:disabled) {
+            border-color: var(--accent-color);
+        }
+        
+        #options-container button.correct { background-color: var(--correct-color); }
+        #options-container button.incorrect { background-color: var(--incorrect-color); }
+        
+        #feedback { margin-top: 15px; padding: 10px; border-radius: 6px; display: none; }
+        #feedback.correct { background-color: rgba(35, 134, 54, 0.2); border: 1px solid var(--correct-color); }
+        #feedback.incorrect { background-color: rgba(218, 54, 51, 0.2); border: 1px solid var(--incorrect-color); }
+        
+        #next-question, #restart-quiz { padding: 10px 20px; margin-top: 20px; font-size: 16px; cursor: pointer; background-color: var(--accent-color); color: var(--primary-color); border: none; border-radius: 6px; }
+        #next-question { display: none; }
+        #quiz-results { font-size: 1.2em; text-align: center; }
+
+        @media (max-width: 600px) {
+            .container { padding: 15px; margin: 0; border: none; border-radius: 0; }
+            nav { flex-direction: column; gap: 10px; }
+            header h1 { font-size: 1.8em; }
+            h2 { font-size: 1.5em; }
+            #quiz-container { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Assistente de Estudos - SQL</h1>
+            <p>Seu guia interativo para Banco de Dados</p>
+        </header>
+
+        <nav>
+            <button class="nav-btn active" data-target="guia">Guia de Estudo</button>
+            <button class="nav-btn" data-target="quiz">Quiz Prático</button>
+        </nav>
+
+        <main>
+            <section id="guia" class="content-section active study-guide">
+                <h2>Guia Rápido de Comandos SQL</h2>
+                
+                <h3>a) Operadores Lógicos: <code>AND</code>, <code>OR</code>, <code>NOT</code></h3>
+                <p>Usados na cláusula <code>WHERE</code> para filtrar dados com base em múltiplas condições.</p>
+                <blockquote>
+                    <ul>
+                        <li><b>AND</b>: Retorna um registro apenas se <b>todas</b> as condições forem verdadeiras.</li>
+                        <li><b>OR</b>: Retorna um registro se <b>pelo menos uma</b> das condições for verdadeira.</li>
+                        <li><b>NOT</b>: Inverte o resultado de uma condição.</li>
+                    </ul>
+                </blockquote>
+
+                <h3>b) <code>ORDER BY</code></h3>
+                <p>Ordena o conjunto de resultados de uma consulta em ordem ascendente (<code>ASC</code>) ou descendente (<code>DESC</code>).</p>
+                <blockquote><b>Exemplo:</b> <code>SELECT nome, salario FROM empregados ORDER BY salario DESC;</code> ordena os empregados do maior para o menor salário.</blockquote>
+
+                <h3>d) Funções de Agregação: <code>MIN()</code> e <code>MAX()</code></h3>
+                <p>Retornam o valor mínimo (<code>MIN</code>) e máximo (<code>MAX</code>) de uma coluna específica.</p>
+                
+                <h3>e) Funções de Agregação: <code>COUNT()</code>, <code>AVG()</code>, <code>SUM()</code></h3>
+                <p>Funções essenciais para sumarizar dados:</p>
+                 <blockquote>
+                    <ul>
+                        <li><b>COUNT()</b>: Conta o número de linhas. <code>COUNT(*)</code> conta todas as linhas, enquanto <code>COUNT(coluna)</code> conta as linhas não nulas daquela coluna.</li>
+                        <li><b>AVG()</b>: Calcula a média dos valores de uma coluna.</li>
+                        <li><b>SUM()</b>: Soma os valores de uma coluna.</li>
+                    </ul>
+                </blockquote>
+
+                <h3>f) Operador <code>LIKE</code></h3>
+                <p>Usado para comparar um valor com padrões de texto, utilizando os caracteres curinga <code>%</code> (qualquer sequência de caracteres) e <code>_</code> (um único caractere).</p>
+                <blockquote><b>Exemplo:</b> <code>WHERE nome LIKE 'A%'</code> encontra todos os nomes que começam com a letra 'A'.</blockquote>
+
+                <h3>g) Operador <code>IN</code></h3>
+                <p>Permite especificar múltiplos valores em uma cláusula <code>WHERE</code>. É uma forma abreviada para múltiplas condições <code>OR</code>.</p>
+                <blockquote><b>Exemplo:</b> <code>WHERE pais IN ('Brasil', 'Portugal')</code> seleciona registros onde o país é Brasil ou Portugal.</blockquote>
+
+                <h3>h) Operador <code>BETWEEN</code></h3>
+                <p>Seleciona valores dentro de um intervalo. É <b>inclusivo</b>, significando que os valores de início e fim estão incluídos na busca.</p>
+                 <blockquote><b>Exemplo:</b> <code>WHERE preco BETWEEN 50 AND 100</code> é o mesmo que <code>WHERE preco >= 50 AND preco <= 100</code>.</blockquote>
+
+                <h3>j) Cláusula <code>JOIN</code></h3>
+                <p>Combina linhas de duas ou mais tabelas com base em uma coluna relacionada entre elas. É a base para consultas em bancos de dados relacionais.</p>
+                <blockquote>
+                    <ul>
+                        <li><b>INNER JOIN</b>: Retorna apenas os registros que têm correspondência em <b>ambas</b> as tabelas.</li>
+                        <li><b>LEFT JOIN</b>: Retorna <b>todos</b> os registros da tabela da esquerda e os registros correspondentes da tabela da direita.</li>
+                        <li><b>RIGHT JOIN</b>: Retorna <b>todos</b> os registros da tabela da direita e os registros correspondentes da tabela da esquerda.</li>
+                    </ul>
+                </blockquote>
+            </section>
+            
+            <section id="quiz" class="content-section">
+                <h2>Quiz Interativo de SQL</h2>
+                <div id="quiz-container">
+                    <div id="quiz-content">
+                        <p id="question-counter"></p>
+                        <p id="question">Carregando pergunta...</p>
+                        <div id="options-container"></div>
+                        <div id="feedback"></div>
+                        <button id="next-question">Próxima Pergunta</button>
+                    </div>
+                    <div id="quiz-results"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const quizData = [
+                {
+                    question: "Na consulta `SELECT * FROM produtos WHERE preco > 50 AND estoque < 10;`, qual condição um produto precisa satisfazer para ser retornado?",
+                    options: ["Ter o preço maior que 50 OU o estoque menor que 10.", "Ter o preço maior que 50 E o estoque menor que 10.", "Ter o preço igual ou maior que 50 e o estoque igual ou menor que 10.", "Ter o preço maior que 50 ou o estoque igual a 10."],
+                    answer: "Ter o preço maior que 50 E o estoque menor que 10.",
+                    rationale: "O operador `AND` exige que AMBAS as condições sejam verdadeiras."
+                },
+                {
+                    question: "Qual operador lógico é usado para retornar registros quando pelo menos uma das condições é verdadeira?",
+                    options: ["AND", "OR", "NOT", "BETWEEN"],
+                    answer: "OR",
+                    rationale: "O operador `OR` retorna um registro se qualquer uma das condições for satisfeita."
+                },
+                {
+                    question: "Considere as tabelas `alunos` e `cursos`. Qual tipo de `JOIN` retornaria apenas os alunos que estão matriculados em um curso?",
+                    options: ["LEFT JOIN", "RIGHT JOIN", "INNER JOIN", "OUTER JOIN"],
+                    answer: "INNER JOIN",
+                    rationale: "`INNER JOIN` seleciona apenas os registros que têm correspondência em AMBAS as tabelas."
+                },
+                {
+                    question: "A cláusula `JOIN` é usada para:",
+                    options: ["Contar o número de linhas em uma tabela", "Modificar os dados de uma tabela.", "Combinar linhas de duas ou mais tabelas com base em uma coluna relacionada.", "Remover dados duplicados de uma tabela."],
+                    answer: "Combinar linhas de duas ou mais tabelas com base em uma coluna relacionada.",
+                    rationale: "Essa é a definição principal da cláusula `JOIN`, que é fundamental para bancos de dados relacionais."
+                },
+                {
+                    question: "Na consulta `SELECT COUNT(*) FROM pedidos WHERE status = 'pendente';`, o que o resultado representa?",
+                    options: ["O número total de pedidos na tabela.", "A soma dos valores dos pedidos pendentes.", "O número de pedidos com o status 'pendente'.", "O pedido pendente mais recente."],
+                    answer: "O número de pedidos com o status 'pendente'.",
+                    rationale: "`COUNT(*)` conta o número de linhas, e a cláusula `WHERE` filtra essas linhas para incluir apenas aquelas com o status 'pendente'."
+                },
+                {
+                    question: "Qual é a função principal da cláusula `WHERE` em uma consulta SQL?",
+                    options: ["Ordenar o resultado da consulta.", "Filtrar registros com base em uma condição.", "Agrupar registros para funções de agregação.", "Unir dados de duas ou mais tabelas."],
+                    answer: "Filtrar registros com base em uma condição.",
+                    rationale: "A cláusula `WHERE` é usada para extrair apenas os registros que cumprem um critério específico."
+                },
+                {
+                    question: "Qual função de agregação é utilizada para contar o número de linhas em um conjunto de resultados?",
+                    options: ["SUM()", "AVG()", "MAX()", "COUNT()"],
+                    answer: "COUNT()",
+                    rationale: "`COUNT()` é a função projetada especificamente para contar linhas ou valores não nulos."
+                },
+                {
+                    question: "Qual tipo de `JOIN` retorna todas as linhas da tabela da esquerda e as linhas correspondentes da tabela da direita?",
+                    options: ["INNER JOIN", "RIGHT JOIN", "LEFT JOIN", "FULL OUTER JOIN"],
+                    answer: "LEFT JOIN",
+                    rationale: "Essa é a definição do `LEFT JOIN`. Se não houver correspondência na tabela da direita, os campos virão como nulos."
+                },
+                {
+                    question: "Qual operador é usado para verificar se um valor está dentro de um conjunto de valores?",
+                    options: ["LIKE", "BETWEEN", "IN", "EXISTS"],
+                    answer: "IN",
+                    rationale: "O operador `IN` permite que você especifique uma lista de valores em uma cláusula `WHERE`."
+                },
+                {
+                    question: "O operador `BETWEEN` é inclusivo ou exclusivo?",
+                    options: ["Exclusivo (não inclui os valores de início e fim).", "Inclusivo (inclui os valores de início e fim).", "Inclusivo apenas no valor de início.", "Exclusivo apenas no valor de fim."],
+                    answer: "Inclusivo (inclui os valores de início e fim).",
+                    rationale: "`BETWEEN valor1 AND valor2` é o mesmo que `>= valor1 AND <= valor2`."
+                },
+                {
+                    question: "Para encontrar todos os nomes que começam com a letra 'A', qual é a sintaxe correta usando o operador `LIKE`?",
+                    options: ["nome LIKE '%A'", "nome LIKE 'A%'", "nome LIKE '%A%'", "nome LIKE '_A'"],
+                    answer: "nome LIKE 'A%'",
+                    rationale: "O caractere curinga `%` representa qualquer sequência de caracteres, então `A%` significa 'letra A seguida de qualquer coisa'."
+                },
+                {
+                    question: "O operador `IS NULL` é usado para:",
+                    options: ["Verificar se um valor é igual a zero.", "Verificar se um valor é uma string vazia.", "Verificar se um valor não existe (é ausente).", "Verificar se um valor é um espaço em branco."],
+                    answer: "Verificar se um valor não existe (é ausente).",
+                    rationale: "Em SQL, `NULL` representa um valor ausente ou desconhecido, e não pode ser comparado com `=`."
+                },
+                {
+                    question: "Qual é o operador usado para unir duas ou mais condições em uma cláusula `WHERE`, onde todas as condições precisam ser verdadeiras?",
+                    options: ["OR", "NOT", "AND", "XOR"],
+                    answer: "AND",
+                    rationale: "O operador `AND` exibe um registro se todas as condições separadas por `AND` forem VERDADEIRAS."
+                },
+                {
+                    question: "Qual query retorna o nome e o salário dos empregados que ganham mais de 5000, ordenados do maior para o menor salário?",
+                    options: ["`SELECT nome, salario FROM empregados WHERE salario > 5000 ORDER BY salario DESC;`", "`SELECT nome, salario FROM empregados ORDER BY salario DESC WHERE salario > 5000;`", "`SELECT nome, salario FROM empregados WHERE salario > 5000 ORDER BY salario ASC;`", "`SELECT nome, salario WHERE salario > 5000 FROM empregados;`"],
+                    answer: "`SELECT nome, salario FROM empregados WHERE salario > 5000 ORDER BY salario DESC;`",
+                    rationale: "A ordem correta das cláusulas é `SELECT`, `FROM`, `WHERE`, e `ORDER BY`. `DESC` é usado para ordenar do maior para o menor."
+                }
+            ];
+
+            const navButtons = document.querySelectorAll('.nav-btn');
+            const contentSections = document.querySelectorAll('.content-section');
+            navButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    navButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    contentSections.forEach(section => section.classList.remove('active'));
+                    document.getElementById(button.dataset.target).classList.add('active');
+                });
+            });
+
+            let currentQuestionIndex = 0, score = 0;
+            const quizContentEl = document.getElementById('quiz-content');
+            const questionCounterEl = document.getElementById('question-counter');
+            const questionEl = document.getElementById('question');
+            const optionsContainer = document.getElementById('options-container');
+            const feedbackEl = document.getElementById('feedback');
+            const nextButton = document.getElementById('next-question');
+            const quizResultsEl = document.getElementById('quiz-results');
+
+            function startQuiz() {
+                quizData.sort(() => Math.random() - 0.5);
+                currentQuestionIndex = 0; score = 0;
+                quizResultsEl.innerHTML = '';
+                quizContentEl.style.display = 'block';
+                loadQuestion();
+            }
+
+            function loadQuestion() {
+                feedbackEl.style.display = 'none'; nextButton.style.display = 'none'; optionsContainer.innerHTML = '';
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionEl.innerHTML = currentQuestion.question.replace(/`([^`]+)`/g, '<code>$1</code>');
+                questionCounterEl.textContent = `Pergunta ${currentQuestionIndex + 1} de ${quizData.length}`;
+                const shuffledOptions = [...currentQuestion.options].sort(() => Math.random() - 0.5);
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerHTML = option.replace(/`([^`]+)`/g, '<code>$1</code>');
+                    button.addEventListener('click', () => selectAnswer(button, option));
+                    optionsContainer.appendChild(button);
+                });
+            }
+
+            function selectAnswer(selectedButton, selectedOption) {
+                const correctAnswer = quizData[currentQuestionIndex].answer;
+                Array.from(optionsContainer.children).forEach(button => {
+                    button.disabled = true;
+                    if (button.textContent === correctAnswer.replace(/`([^`]+)`/g, '$1')) button.classList.add('correct');
+                });
+                if (selectedOption === correctAnswer) {
+                    selectedButton.classList.add('correct');
+                    feedbackEl.textContent = "Correto! " + quizData[currentQuestionIndex].rationale;
+                    feedbackEl.className = 'correct'; score++;
+                } else {
+                    selectedButton.classList.add('incorrect');
+                    feedbackEl.textContent = "Incorreto. " + quizData[currentQuestionIndex].rationale;
+                    feedbackEl.className = 'incorrect';
+                }
+                feedbackEl.style.display = 'block'; nextButton.style.display = 'inline-block';
+                nextButton.textContent = (currentQuestionIndex === quizData.length - 1) ? 'Ver Resultado Final' : 'Próxima Pergunta';
+            }
+            
+            nextButton.addEventListener('click', () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) loadQuestion();
+                else showResults();
+            });
+
+            function showResults() {
+                quizContentEl.style.display = 'none';
+                const percentage = Math.round((score / quizData.length) * 100);
+                quizResultsEl.innerHTML = `<h2>Quiz Finalizado!</h2><p>Você acertou ${score} de ${quizData.length} perguntas (${percentage}%).</p><button id="restart-quiz">Tentar Novamente</button>`;
+                document.getElementById('restart-quiz').addEventListener('click', startQuiz);
+            }
+            
+            document.querySelector('.nav-btn[data-target="quiz"]').addEventListener('click', function() {
+                if (!this.dataset.quizStarted) {
+                    startQuiz();
+                    this.dataset.quizStarted = "true";
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>
